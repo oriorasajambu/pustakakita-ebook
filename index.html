@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PustakaKita — Pembuat E-Book Sederhana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header Aplikasi -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">📖</span>
+      <div>
+        <h1>PustakaKita</h1>
+        <span class="brand-sub">Pembuat E-Book Sederhana</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="saveStatus" class="save-status">Tersimpan otomatis</span>
+      <button id="btnLoadSample" class="btn btn-ghost" type="button" title="Muat contoh e-book">
+        Contoh
+      </button>
+      <button id="btnImportJson" class="btn btn-ghost" type="button" title="Buka file proyek .json">
+        Buka JSON
+      </button>
+      <input id="importJsonInput" type="file" accept="application/json,.json" hidden />
+      <button id="btnExportJson" class="btn btn-ghost" type="button" title="Simpan proyek sebagai .json">
+        Simpan JSON
+      </button>
+      <button id="btnExportHtml" class="btn btn-secondary" type="button" title="Unduh sebagai file HTML">
+        Unduh HTML
+      </button>
+      <button id="btnPrintPdf" class="btn btn-primary" type="button" title="Cetak atau simpan sebagai PDF">
+        Ekspor PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Workspace Utama -->
+  <main class="workspace no-print">
+    <!-- Sidebar Kiri: Metadata & Daftar Bab -->
+    <aside class="sidebar">
+      <section class="panel-section">
+        <div class="section-header">
+          <h2>Info E-Book</h2>
+          <button id="btnNewBook" class="btn-link danger" type="button">Reset</button>
+        </div>
+
+        <label class="field">
+          <span>Judul E-Book</span>
+          <input id="bookTitle" type="text" placeholder="Masukkan judul e-book..." />
+        </label>
+
+        <label class="field">
+          <span>Subjudul</span>
+          <input id="bookSubtitle" type="text" placeholder="Subjudul singkat (opsional)" />
+        </label>
+
+        <label class="field">
+          <span>Penulis</span>
+          <input id="bookAuthor" type="text" placeholder="Nama penulis..." />
+        </label>
+
+        <div class="field">
+          <span>Tema Sampul</span>
+          <div id="coverThemes" class="theme-swatches" role="radiogroup" aria-label="Pilih tema sampul">
+            <button type="button" class="swatch active" data-theme="indigo" style="--swatch: linear-gradient(135deg, #312e81, #4f46e5)" title="Indigo Klasik"></button>
+            <button type="button" class="swatch" data-theme="emerald" style="--swatch: linear-gradient(135deg, #064e3b, #10b981)" title="Zamrud"></button>
+            <button type="button" class="swatch" data-theme="amber" style="--swatch: linear-gradient(135deg, #78350f, #d97706)" title="Senja"></button>
+            <button type="button" class="swatch" data-theme="rose" style="--swatch: linear-gradient(135deg, #881337, #e11d48)" title="Mawar"></button>
+            <button type="button" class="swatch" data-theme="slate" style="--swatch: linear-gradient(135deg, #0f172a, #334155)" title="Minimalis Gelap"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Gambar Sampul (Opsional)</span>
+          <div class="cover-upload-row">
+            <button id="btnUploadCover" class="btn btn-ghost btn-sm" type="button">Pilih Gambar</button>
+            <button id="btnRemoveCover" class="btn btn-ghost btn-sm" type="button" hidden>Hapus</button>
+            <input id="coverImageInput" type="file" accept="image/*" hidden />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section chapters-section">
+        <div class="section-header">
+          <h2>Daftar Bab</h2>
+          <button id="btnAddChapter" class="btn btn-primary btn-sm" type="button">+ Bab</button>
+        </div>
+        <ul id="chapterList" class="chapter-list"></ul>
+      </section>
+
+      <footer class="sidebar-footer">
+        <span id="totalStats">0 bab • 0 kata</span>
+      </footer>
+    </aside>
+
+    <!-- Panel Tengah: Editor Bab -->
+    <section class="editor-pane">
+      <div class="editor-header">
+        <input
+          id="chapterTitle"
+          class="chapter-title-input"
+          type="text"
+          placeholder="Judul Bab..."
+        />
+        <span id="chapterStats" class="chapter-stats">0 kata</span>
+      </div>
+
+      <div class="editor-toolbar" role="toolbar" aria-label="Alat format teks">
+        <button type="button" class="tool-btn" data-cmd="bold" title="Tebal (Ctrl+B)"><b>B</b></button>
+        <button type="button" class="tool-btn" data-cmd="italic" title="Miring (Ctrl+I)"><i>I</i></button>
+        <button type="button" class="tool-btn" data-cmd="underline" title="Garis Bawah (Ctrl+U)"><u>U</u></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool-btn" data-block="h2" title="Subjudul Besar">H2</button>
+        <button type="button" class="tool-btn" data-block="h3" title="Subjudul Kecil">H3</button>
+        <button type="button" class="tool-btn" data-block="p" title="Paragraf Normal">P</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" class="tool-btn" data-cmd="insertUnorderedList" title="Daftar Poin">• List</button>
+        <button type="button" class="tool-btn" data-cmd="insertOrderedList" title="Daftar Bernomor">1. List</button>
+        <button type="button" class="tool-btn" data-block="blockquote" title="Kutipan">“Kutipan”</button>
+        <span class="toolbar-sep"></span>
+        <button id="btnInsertImage" type="button" class="tool-btn" title="Sisipkan gambar ke bab">🖼 Gambar</button>
+        <input id="inlineImageInput" type="file" accept="image/*" hidden />
+      </div>
+
+      <div
+        id="chapterEditor"
+        class="chapter-editor"
+        contenteditable="true"
+        data-placeholder="Mulai tulis isi bab Anda di sini..."
+      ></div>
+    </section>
+
+    <!-- Panel Kanan: Pratinjau E-Book -->
+    <aside class="preview-pane">
+      <div class="preview-header">
+        <h2>Pratinjau E-Book</h2>
+        <div class="preview-controls">
+          <select id="fontStyleSelect" aria-label="Gaya huruf e-book">
+            <option value="serif">Klasik (Serif)</option>
+            <option value="sans">Modern (Sans)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="previewContainer" class="preview-scroll font-serif">
+        <!-- Diisi dinamis oleh app.js -->
+      </div>
+    </aside>
+  </main>
+
+  <!-- Area Khusus Cetak / Ekspor PDF -->
+  <div id="printArea" class="print-only font-serif"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
